@@ -10,7 +10,8 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QDoubleSpinBox,
     QCheckBox,
-    QPushButton
+    QPushButton,
+    QFileDialog
 )
 
 import maya.OpenMayaUI as omui
@@ -59,6 +60,22 @@ class MeshSelector(QGroupBox):
         layout.addWidget(self.mesh_list, 2)
         layout.addLayout(scale_layout, 1)
 
+        # IMPORT MESHES
+        '''self.import_button = QPushButton("Import Meshes")
+        self.import_button.setFixedWidth(200)
+        self.import_button.clicked.connect(self.import_mesh_files)
+
+        layout.addWidget(self.import_button, 1)
+        
+        # Get mesh files
+    def import_mesh_files(self):
+        folder_path = QFileDialog.getExistingDirectory(self, "Select FBX Folder")
+
+        if not folder_path:
+            return
+
+        print("selected folder:", folder_path)'''
+
     # Get selected mesh
     def get_mesh(self):
         return self.mesh_list.currentText()
@@ -85,13 +102,6 @@ class LampCreator(QWidget):
         # Main layout
         main_layout = QVBoxLayout(self)
 
-        # Title
-        #title = QLabel("Lamp Generator")
-        #title.setStyleSheet("font-size: 16px; font-weight: bold;")
-
-        #main_layout.addWidget(title)
-
-        
         # TOP MESH 
         self.top_mesh = MeshSelector("Top Mesh", ["Top Mesh 1", "Top Mesh 2", "Top Mesh 3"])
 
@@ -114,8 +124,9 @@ class LampCreator(QWidget):
 
         # Generate button
         self.generate_button = QPushButton("Generate Lamp")
-        self.generate_button.setFixedWidth(225)
+        self.generate_button.setFixedWidth(200)
         self.generate_button.clicked.connect(self.create_lamp)
+
 
         # Center button
         button_layout = QHBoxLayout()
@@ -137,12 +148,6 @@ class LampCreator(QWidget):
         bottom_scale = self.bottom_mesh.get_scale()
 
         randomize = self.randomize_checkbox.isChecked()
-
-        print("Creating Lamp...")
-        print("Top:", top_mesh, top_scale)
-        print("Middle:", middle_mesh, middle_scale)
-        print("Bottom:", bottom_mesh, bottom_scale)
-        print("Randomize:", randomize)
 
 
 # Create window
