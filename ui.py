@@ -60,21 +60,6 @@ class MeshSelector(QGroupBox):
         layout.addWidget(self.mesh_list, 2)
         layout.addLayout(scale_layout, 1)
 
-        # IMPORT MESHES
-        '''self.import_button = QPushButton("Import Meshes")
-        self.import_button.setFixedWidth(200)
-        self.import_button.clicked.connect(self.import_mesh_files)
-
-        layout.addWidget(self.import_button, 1)
-        
-        # Get mesh files
-    def import_mesh_files(self):
-        folder_path = QFileDialog.getExistingDirectory(self, "Select FBX Folder")
-
-        if not folder_path:
-            return
-
-        print("selected folder:", folder_path)'''
 
     # Get selected mesh
     def get_mesh(self):
