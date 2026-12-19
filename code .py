@@ -1,5 +1,8 @@
 import ui
 import os
+import importlib
+
+importlib.reload(ui)
 
 # Get mesh folder path
 def find_lamp_meshes():
@@ -35,11 +38,14 @@ def find_lamp_meshes():
 
     return top_meshes, middle_meshes, bottom_meshes
 
-# TEST ONLY (prints the imported mesh files to the console)
-imported_mesh_folder = find_lamp_meshes()
-print("Imported mesh files:", imported_mesh_folder)
-
-# Create window
+# find FBX files
 top_meshes, middle_meshes, bottom_meshes = find_lamp_meshes()
+
+#TEST PRINT
+print("Top Meshes:", top_meshes)
+print("Middle Meshes:", middle_meshes)
+print("Bottom Meshes:", bottom_meshes)
+
+# create and show the UI window
 lamp_creator_window = ui.LampCreator(top_meshes, middle_meshes, bottom_meshes)
 lamp_creator_window.show()
