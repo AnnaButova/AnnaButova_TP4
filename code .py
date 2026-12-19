@@ -11,6 +11,7 @@ def find_lamp_meshes():
         return [], [], []
 
     # create lists to store the mesh files
+    global top_meshes, middle_meshes, bottom_meshes
     top_meshes = []
     middle_meshes = []
     bottom_meshes = []
@@ -35,3 +36,8 @@ def find_lamp_meshes():
 # TEST ONLY (prints the imported mesh files to the console)
 imported_mesh_folder = find_lamp_meshes()
 print("Imported mesh files:", imported_mesh_folder)
+
+# Create window
+top_meshes, middle_meshes, bottom_meshes = find_lamp_meshes()
+lamp_creator_window = ui.LampCreator(top_meshes, middle_meshes, bottom_meshes)
+lamp_creator_window.show()

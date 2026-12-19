@@ -73,28 +73,33 @@ class MeshSelector(QGroupBox):
 # Main window
 class LampCreator(QWidget):
 
-    def __init__(self):
+    def __init__(self, top_meshes=None, middle_meshes=None, bottom_meshes=None):
         super().__init__(maya_main_window())
 
         self.setWindowFlags(Qt.Window)
         self.setWindowTitle("Lamp Generator")
         self.setFixedWidth(400)
 
-        self.build_ui()
+        self.build_ui(top_meshes, middle_meshes, bottom_meshes)
 
-    def build_ui(self):
+    def build_ui(self, top_meshes=None, middle_meshes=None, bottom_meshes=None):
+
+        # placeholder lists if no meshes are provided
+        top_meshes = top_meshes or ["No top meshes found"]
+        middle_meshes = middle_meshes or ["No middle meshes found"]
+        bottom_meshes = bottom_meshes or ["No bottom meshes found"]
 
         # Main layout
         main_layout = QVBoxLayout(self)
 
         # TOP MESH 
-        self.top_mesh = MeshSelector("Top Mesh", ["Top Mesh 1", "Top Mesh 2", "Top Mesh 3"])
+        self.top_mesh = MeshSelector("Top Mesh", top_meshes)
 
         # MIDDLE MESH
-        self.middle_mesh = MeshSelector("Middle Mesh", ["Middle Mesh 1", "Middle Mesh 2", "Middle Mesh 3"])
+        self.middle_mesh = MeshSelector("Middle Mesh", middle_meshes)
 
         # BOTTOM MESH
-        self.bottom_mesh = MeshSelector("Bottom Mesh", ["Bottom Mesh 1", "Bottom Mesh 2", "Bottom Mesh 3"])
+        self.bottom_mesh = MeshSelector("Bottom Mesh", bottom_meshes)
 
 
         main_layout.addWidget(self.top_mesh)
@@ -135,6 +140,3 @@ class LampCreator(QWidget):
         randomize = self.randomize_checkbox.isChecked()
 
 
-# Create window
-lamp_creator_window = LampCreator()
-lamp_creator_window.show()
