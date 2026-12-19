@@ -1,4 +1,4 @@
-
+from maya import mel
 from maya import cmds
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -131,6 +131,19 @@ class LampCreator(QWidget):
 
         main_layout.addLayout(button_layout)
 
+    def import_and_scale_mesh(self, mesh_path, scale):
+
+        # Import the mesh and get newly created nodes
+        imported_nodes = cmds.file(mesh_path, i=True, type="FBX", returnNewNodes=True)
+
+        # Scale the imported mesh
+        for node in imported_nodes:
+            # check import for meshes
+            if cmds.objectType(node) == "transform":
+                cmds.listRelatives(node, shapes=True, type="mesh")
+
+        return imported_nodes
+
     def create_lamp(self):
 
         # retrieve UI values
@@ -153,7 +166,9 @@ class LampCreator(QWidget):
         if not cmds.pluginInfo("fbxmaya", query=True, loaded=True):
             cmds.loadPlugin("fbxmaya", quiet=True) # if plugin is not loaded, load it
 
+        
+
         # import selected meshes
-        cmds.file(top_mesh, i=True, type="FBX")
-        cmds.file(middle_mesh, i=True, type="FBX")
-        cmds.file(bottom_mesh, i=True, type="FBX")
+        top_nodes = cmds.file(top_mesh, i=True, type="FBX", returnNewNodes=True)
+        middle_nodes = cmds.file(middle_mesh, i=True, type="FBX", returnNewNodes=True)
+        bottom_nodes = cmds.file(bottom_mesh, i=True, type="FBX", returnNewNodes=True)
