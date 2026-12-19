@@ -40,7 +40,9 @@ class MeshSelector(QGroupBox):
 
         # Mesh list
         self.mesh_list = QComboBox()
-        self.mesh_list.addItems(self.mesh_options)
+
+        for mesh_name, mesh_path in self.mesh_options:
+            self.mesh_list.addItem(mesh_name, mesh_path)
 
        
         # Scale controls
@@ -60,11 +62,15 @@ class MeshSelector(QGroupBox):
         layout.addWidget(self.mesh_list, 2)
         layout.addLayout(scale_layout, 1)
 
-
+    # GETTERS--------------------------------
     # Get selected mesh
     def get_mesh(self):
         return self.mesh_list.currentText()
 
+    # Get selected mesh path
+    def get_mesh_path(self):
+        return self.mesh_list.currentData()
+    
     # Get scale value
     def get_scale(self):
         return self.scale_spinbox.value()
@@ -85,9 +91,13 @@ class LampCreator(QWidget):
     def build_ui(self, top_meshes=None, middle_meshes=None, bottom_meshes=None):
 
         # placeholder lists if no meshes are provided
-        top_meshes = top_meshes or ["No top meshes found"]
-        middle_meshes = middle_meshes or ["No middle meshes found"]
-        bottom_meshes = bottom_meshes or ["No bottom meshes found"]
+        for mesh_name, mesh_path in (top_meshes or []):
+            if not top_meshes:
+                top_meshes = [("No top meshes found", None)]
+            elif not middle_meshes:
+                middle_meshes = [("No middle meshes found", None)]
+            elif not bottom_meshes:
+                bottom_meshes = [("No bottom meshes found", None)]
 
         # Main layout
         main_layout = QVBoxLayout(self)
@@ -129,9 +139,9 @@ class LampCreator(QWidget):
     def create_lamp(self):
 
         # Retrieve UI values
-        top_mesh = self.top_mesh.get_mesh()
-        middle_mesh = self.middle_mesh.get_mesh()
-        bottom_mesh = self.bottom_mesh.get_mesh()
+        top_mesh = self.top_mesh.get_mesh_path()
+        middle_mesh = self.middle_mesh.get_mesh_path()
+        bottom_mesh = self.bottom_mesh.get_mesh_path()
 
         top_scale = self.top_mesh.get_scale()
         middle_scale = self.middle_mesh.get_scale()
@@ -139,4 +149,15 @@ class LampCreator(QWidget):
 
         randomize = self.randomize_checkbox.isChecked()
 
+        # Check if FBX plugin is loaded
+        if not cmds.pluginInfo("fbxmaya", query=True, loaded=True):
+            cmds.loadPlugin("fbxmaya", quiet=True) # if plugin is not loaded, load it
 
+        # Import selected meshes
+        cmds.file(top_mesh, i=True, type="FBX")
+        cmds.file(middle_mesh, i=True, type="FBX")
+        cmds.file(bottom_mesh, i=True, type="FBX")
+
+        if not top_mesh or not middle_mesh or not bottom_mesh:
+            cmds.warning("Please select valid meshes for all parts of the lamp!")
+            return
