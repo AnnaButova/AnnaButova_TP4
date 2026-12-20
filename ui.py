@@ -131,18 +131,29 @@ class LampCreator(QWidget):
 
         main_layout.addLayout(button_layout)
 
-    def import_and_scale_mesh(self, mesh_path, scale):
+    def import_and_scale(self, mesh_path, scale):
 
-        # Import the mesh and get newly created nodes
+        # import FBX and get newly created nodes
         imported_nodes = cmds.file(mesh_path, i=True, type="FBX", returnNewNodes=True)
 
-        # Scale the imported mesh
+        # find imported mesh transforms
         for node in imported_nodes:
-            # check import for meshes
-            if cmds.objectType(node) == "transform":
-                cmds.listRelatives(node, shapes=True, type="mesh")
 
-        return imported_nodes
+            if cmds.nodeType(node) == "transform":
+
+                shapes = cmds.listRelatives(node, shapes=True, type="mesh")
+
+                if shapes:
+                    current_scale = cmds.getAttr(node + ".scale")[0] # get current scale of the mesh
+
+                    # scale the mesh based on the user-defined scale
+                    new_scale = (
+                        current_scale[0] * scale,
+                        current_scale[1] * scale,
+                        current_scale[2] * scale
+                    )
+                    cmds.setAttr(node + ".scale", *new_scale, type="double3") # set the new scale of the mesh
+
 
     def create_lamp(self):
 
@@ -151,6 +162,7 @@ class LampCreator(QWidget):
         middle_mesh = self.middle_mesh.get_mesh_path()
         bottom_mesh = self.bottom_mesh.get_mesh_path()
 
+        # error message if any mesh is not selected
         if not top_mesh or not middle_mesh or not bottom_mesh:
             cmds.warning("Please select valid meshes for all parts of the lamp!")
             return
@@ -169,6 +181,6 @@ class LampCreator(QWidget):
         
 
         # import selected meshes
-        top_nodes = cmds.file(top_mesh, i=True, type="FBX", returnNewNodes=True)
-        middle_nodes = cmds.file(middle_mesh, i=True, type="FBX", returnNewNodes=True)
-        bottom_nodes = cmds.file(bottom_mesh, i=True, type="FBX", returnNewNodes=True)
+        self.import_and_scale(top_mesh, top_scale)
+        self.import_and_scale(middle_mesh, middle_scale)
+        self.import_and_scale(bottom_mesh, bottom_scale)
