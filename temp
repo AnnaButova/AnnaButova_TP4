@@ -1,0 +1,18 @@
+'''current_position = cmds.getAttr(node + ".translate")[0] # get current position of the mesh
+
+if self.top_mesh.get_mesh_path() == mesh_path:
+                         # move top mesh on top of middle mesh
+                        new_position = (
+                            current_position[0],
+                            current_position[1] + self.middle_mesh.get_scale(),
+                            current_position[2]
+                        )
+            
+                    if self.middle_mesh.get_mesh_path() == mesh_path:
+                        # move middle mesh on top of bottom mesh
+                        new_position = (
+                            current_position[0],
+                            current_position[1] + self.bottom_mesh.get_scale(),
+                            current_position[2]
+                        )
+                    cmds.setAttr(node + ".translate", * new_position, type="double3") # set the new position of the mesh'''

@@ -152,7 +152,33 @@ class LampCreator(QWidget):
                         current_scale[1] * scale,
                         current_scale[2] * scale
                     )
-                    cmds.setAttr(node + ".scale", *new_scale, type="double3") # set the new scale of the mesh
+                    cmds.setAttr(node + ".scale", * new_scale, type="double3") # set the new scale of the mesh
+                    return node  # return the node for further processing
+
+    def position_mesh(self, bottom_lamp, middle_lamp, top_lamp):
+        # bottom mesh position
+        bottom_mesh_position = cmds.exactWorldBoundingBox(bottom_lamp)
+        bottom_max_y = bottom_mesh_position[4]
+
+        # middle mesh position
+        middle_mesh_position = cmds.exactWorldBoundingBox(middle_lamp)
+        middle_min_y = middle_mesh_position[1]
+
+        # position middle mesh
+        middle_offset = bottom_max_y - middle_min_y
+        cmds.move(0, middle_offset, 0, middle_lamp, relative=True)
+
+        # get updated middle mesh position
+        middle_mesh_position = cmds.exactWorldBoundingBox(middle_lamp)
+        middle_max_y = middle_mesh_position[4]
+
+        # top mesh position
+        top_mesh_position = cmds.exactWorldBoundingBox(top_lamp)
+        top_min_y = top_mesh_position[1]
+
+        # position top mesh
+        top_offset = middle_max_y - top_min_y
+        cmds.move(0, top_offset, 0, top_lamp, relative=True)
 
 
     def create_lamp(self):
@@ -181,6 +207,9 @@ class LampCreator(QWidget):
         
 
         # import selected meshes
-        self.import_and_scale(top_mesh, top_scale)
-        self.import_and_scale(middle_mesh, middle_scale)
-        self.import_and_scale(bottom_mesh, bottom_scale)
+        bottom_lamp = self.import_and_scale(bottom_mesh, bottom_scale)
+        middle_lamp = self.import_and_scale(middle_mesh, middle_scale)
+        top_lamp = self.import_and_scale(top_mesh, top_scale)
+
+        # position the meshes
+        self.position_mesh(bottom_lamp, middle_lamp, top_lamp)
