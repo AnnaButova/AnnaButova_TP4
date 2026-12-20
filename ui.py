@@ -11,7 +11,8 @@ from PySide6.QtWidgets import (
     QDoubleSpinBox,
     QCheckBox,
     QPushButton,
-    QFileDialog
+    QSlider,
+    QFileDialog # if I later decide to add file selection dialog for meshes
 )
 
 import maya.OpenMayaUI as omui
@@ -78,7 +79,7 @@ class MeshSelector(QGroupBox):
     # Get scale value
     def get_scale(self):
         return self.scale_spinbox.value()
-
+    # ---------------------------------------
 
 # Main window
 class LampCreator(QWidget):
@@ -122,19 +123,32 @@ class LampCreator(QWidget):
         self.generate_button.setFixedWidth(200)
         self.generate_button.clicked.connect(self.create_lamp)
 
-
         # Center button
         button_layout = QHBoxLayout()
         button_layout.addStretch()
         button_layout.addWidget(self.generate_button)
         button_layout.addStretch()
-
         main_layout.addLayout(button_layout)
+
+        # lamp scale slider
+        self.base_scale_slider = QSlider(Qt.Orientation.Horizontal)
+        self.base_scale_slider.setMinimum(50)
+        self.base_scale_slider.setMaximum(200)
+        self.base_scale_slider.setValue(100)
+        main_layout.addWidget(QLabel("Base Scale"))
+        main_layout.addWidget(self.base_scale_slider)
+
+        # scale the base lamp
+        self.base_scale_slider.valueChanged.connect(self.update_base_scale)
 
     def import_and_scale(self, mesh_path, scale):
 
         # import FBX and get newly created nodes
-        imported_nodes = cmds.file(mesh_path, i=True, type="FBX", returnNewNodes=True)
+        imported_nodes = cmds.file(
+            mesh_path,
+            i=True,
+            type="FBX",
+            returnNewNodes=True)
 
         # find imported mesh transforms
         for node in imported_nodes:
@@ -144,6 +158,7 @@ class LampCreator(QWidget):
                 shapes = cmds.listRelatives(node, shapes=True, type="mesh")
 
                 if shapes:
+                    
                     current_scale = cmds.getAttr(node + ".scale")[0] # get current scale of the mesh
 
                     # scale the mesh based on the user-defined scale
@@ -153,6 +168,7 @@ class LampCreator(QWidget):
                         current_scale[2] * scale
                     )
                     cmds.setAttr(node + ".scale", * new_scale, type="double3") # set the new scale of the mesh
+        
                     return node  # return the node for further processing
 
     def position_mesh(self, bottom_lamp, middle_lamp, top_lamp):
@@ -180,36 +196,76 @@ class LampCreator(QWidget):
         top_offset = middle_max_y - top_min_y
         cmds.move(0, top_offset, 0, top_lamp, relative=True)
 
+    # scale the base lamp
+    def scale_base(self, multiplier):
 
+        new_scale = [
+            axis * multiplier
+            for axis in self.original_base_scale
+        ]
+
+        cmds.setAttr(
+            self.base_lamp + ".scale",
+            *new_scale,
+            type="double3"
+        )
+
+
+    # update base scale based on slider value
+    def update_base_scale(self, value):
+        multiplier = value / 100
+        self.scale_base(multiplier)
+
+    # create lamp
     def create_lamp(self):
 
-        # retrieve UI values
-        top_mesh = self.top_mesh.get_mesh_path()
-        middle_mesh = self.middle_mesh.get_mesh_path()
-        bottom_mesh = self.bottom_mesh.get_mesh_path()
+        cmds.undoInfo(openChunk=True)
+        try:
+            # retrieve UI values
+            top_mesh = self.top_mesh.get_mesh_path()
+            middle_mesh = self.middle_mesh.get_mesh_path()
+            bottom_mesh = self.bottom_mesh.get_mesh_path()
 
-        # error message if any mesh is not selected
-        if not top_mesh or not middle_mesh or not bottom_mesh:
-            cmds.warning("Please select valid meshes for all parts of the lamp!")
-            return
+            # error message if any mesh is not selected
+            if not top_mesh or not middle_mesh or not bottom_mesh:
+                cmds.warning("Please select valid meshes for all parts of the lamp!")
+                return
 
-        # retrieve scale values
-        top_scale = self.top_mesh.get_scale()
-        middle_scale = self.middle_mesh.get_scale()
-        bottom_scale = self.bottom_mesh.get_scale()
+            # retrieve scale values
+            top_scale = self.top_mesh.get_scale()
+            middle_scale = self.middle_mesh.get_scale()
+            bottom_scale = self.bottom_mesh.get_scale()
 
-        randomize = self.randomize_checkbox.isChecked()
+            randomize = self.randomize_checkbox.isChecked()
 
-        # check if FBX plugin is loaded
-        if not cmds.pluginInfo("fbxmaya", query=True, loaded=True):
-            cmds.loadPlugin("fbxmaya", quiet=True) # if plugin is not loaded, load it
+            # check if FBX plugin is loaded
+            if not cmds.pluginInfo("fbxmaya", query=True, loaded=True):
+                cmds.loadPlugin("fbxmaya", quiet=True) # if plugin is not loaded, load it
 
-        
+            # import selected meshes
+            bottom_lamp = self.import_and_scale(bottom_mesh, bottom_scale)
+            middle_lamp = self.import_and_scale(middle_mesh, middle_scale)
+            top_lamp = self.import_and_scale(top_mesh, top_scale)
 
-        # import selected meshes
-        bottom_lamp = self.import_and_scale(bottom_mesh, bottom_scale)
-        middle_lamp = self.import_and_scale(middle_mesh, middle_scale)
-        top_lamp = self.import_and_scale(top_mesh, top_scale)
+            # position the meshes
+            self.position_mesh(bottom_lamp, middle_lamp, top_lamp)
 
-        # position the meshes
-        self.position_mesh(bottom_lamp, middle_lamp, top_lamp)
+            
+
+            # parenting the meshes to create a single lamp hierarchy
+            cmds.parent(middle_lamp, bottom_lamp)
+
+            # parenting changes name of the path to the middle mesh, so we need to get the new path
+            middle_lamp = cmds.listRelatives(bottom_lamp, children=True, type="transform", fullPath=True)[0]
+            cmds.parent(top_lamp, middle_lamp)
+
+            self.base_lamp = bottom_lamp
+
+            self.original_base_scale = cmds.getAttr(
+                self.base_lamp + ".scale"
+            )[0]
+
+            self.base_scale_slider.setValue(100)
+
+        finally:
+            cmds.undoInfo(closeChunk=True)
