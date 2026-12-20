@@ -1,4 +1,4 @@
-from maya import mel
+import random
 from maya import cmds
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -91,6 +91,10 @@ class LampCreator(QWidget):
         self.setWindowTitle("Lamp Generator")
         self.setFixedWidth(400)
 
+        self.top_meshes = top_meshes or []
+        self.middle_meshes = middle_meshes or []
+        self.bottom_meshes = bottom_meshes or []
+
         self.build_ui(top_meshes, middle_meshes, bottom_meshes)
 
     def build_ui(self, top_meshes=None, middle_meshes=None, bottom_meshes=None):
@@ -115,6 +119,7 @@ class LampCreator(QWidget):
         # Randomize checkbox
         self.randomize_checkbox = QCheckBox("Randomize")
         self.randomize_checkbox.setChecked(False)
+        #self.randomize_checkbox.stateChanged.connect(self.randomize_meshes)
 
         main_layout.addWidget(self.randomize_checkbox)
 
@@ -139,7 +144,7 @@ class LampCreator(QWidget):
         main_layout.addWidget(self.base_scale_slider)
 
         # scale the base lamp
-        self.base_scale_slider.valueChanged.connect(self.update_base_scale)
+        self.base_scale_slider.sliderReleased.connect(self.update_base_scale)
 
     def import_and_scale(self, mesh_path, scale):
 
@@ -149,6 +154,8 @@ class LampCreator(QWidget):
             i=True,
             type="FBX",
             returnNewNodes=True)
+
+        print("UNDO NAME:", cmds.undoInfo(query=True, undoName=True))
 
         # find imported mesh transforms
         for node in imported_nodes:
@@ -210,62 +217,76 @@ class LampCreator(QWidget):
             type="double3"
         )
 
-
     # update base scale based on slider value
-    def update_base_scale(self, value):
+    def update_base_scale(self):
+        value = self.base_scale_slider.value()
         multiplier = value / 100
-        self.scale_base(multiplier)
+
+        cmds.undoInfo(openChunk=True)
+        try:
+            self.scale_base(multiplier)
+        finally:
+            cmds.undoInfo(closeChunk=True)
+
+    # select random meshes from the lists and update the dropdowns
+    def randomize_meshes(self):
+
+        random_top = random.choice(self.top_meshes)
+        random_middle = random.choice(self.middle_meshes)
+        random_bottom = random.choice(self.bottom_meshes)
+
+        # Update dropdowns
+        self.top_mesh.mesh_list.setCurrentText(random_top[0])
+        self.middle_mesh.mesh_list.setCurrentText(random_middle[0])
+        self.bottom_mesh.mesh_list.setCurrentText(random_bottom[0])
 
     # create lamp
     def create_lamp(self):
 
-        cmds.undoInfo(openChunk=True)
-        try:
-            # retrieve UI values
-            top_mesh = self.top_mesh.get_mesh_path()
-            middle_mesh = self.middle_mesh.get_mesh_path()
-            bottom_mesh = self.bottom_mesh.get_mesh_path()
-
-            # error message if any mesh is not selected
-            if not top_mesh or not middle_mesh or not bottom_mesh:
+        if self.randomize_checkbox.isChecked():
+            if not self.top_mesh or not self.middle_mesh or not self.bottom_mesh:
                 cmds.warning("Please select valid meshes for all parts of the lamp!")
                 return
-
-            # retrieve scale values
-            top_scale = self.top_mesh.get_scale()
-            middle_scale = self.middle_mesh.get_scale()
-            bottom_scale = self.bottom_mesh.get_scale()
-
-            randomize = self.randomize_checkbox.isChecked()
-
-            # check if FBX plugin is loaded
-            if not cmds.pluginInfo("fbxmaya", query=True, loaded=True):
-                cmds.loadPlugin("fbxmaya", quiet=True) # if plugin is not loaded, load it
-
-            # import selected meshes
-            bottom_lamp = self.import_and_scale(bottom_mesh, bottom_scale)
-            middle_lamp = self.import_and_scale(middle_mesh, middle_scale)
-            top_lamp = self.import_and_scale(top_mesh, top_scale)
-
-            # position the meshes
-            self.position_mesh(bottom_lamp, middle_lamp, top_lamp)
-
             
+            self.randomize_meshes()
 
-            # parenting the meshes to create a single lamp hierarchy
-            cmds.parent(middle_lamp, bottom_lamp)
+        # retrieve UI values
+        top_mesh = self.top_mesh.get_mesh_path()
+        middle_mesh = self.middle_mesh.get_mesh_path()
+        bottom_mesh = self.bottom_mesh.get_mesh_path()
 
-            # parenting changes name of the path to the middle mesh, so we need to get the new path
-            middle_lamp = cmds.listRelatives(bottom_lamp, children=True, type="transform", fullPath=True)[0]
-            cmds.parent(top_lamp, middle_lamp)
+        # error message if any mesh is not selected
 
-            self.base_lamp = bottom_lamp
+        # retrieve scale values
+        top_scale = self.top_mesh.get_scale()
+        middle_scale = self.middle_mesh.get_scale()
+        bottom_scale = self.bottom_mesh.get_scale()
 
-            self.original_base_scale = cmds.getAttr(
-                self.base_lamp + ".scale"
-            )[0]
+        randomize = self.randomize_checkbox.isChecked()
 
-            self.base_scale_slider.setValue(100)
+        # check if FBX plugin is loaded
+        if not cmds.pluginInfo("fbxmaya", query=True, loaded=True):
+            cmds.loadPlugin("fbxmaya", quiet=True) # if plugin is not loaded, load it
 
-        finally:
-            cmds.undoInfo(closeChunk=True)
+        # import selected meshes
+        bottom_lamp = self.import_and_scale(bottom_mesh, bottom_scale)
+        middle_lamp = self.import_and_scale(middle_mesh, middle_scale)
+        top_lamp = self.import_and_scale(top_mesh, top_scale)
+
+        # position the meshes
+        self.position_mesh(bottom_lamp, middle_lamp, top_lamp)
+
+        # parenting the meshes to create a single lamp hierarchy
+        cmds.parent(middle_lamp, bottom_lamp)
+
+        # parenting changes name of the path to the middle mesh, so we need to get the new path
+        middle_lamp = cmds.listRelatives(bottom_lamp, children=True, type="transform", fullPath=True)[0]
+        cmds.parent(top_lamp, middle_lamp)
+
+        # lamp scaling
+        self.base_lamp = bottom_lamp
+
+        self.original_base_scale = cmds.getAttr(
+            self.base_lamp + ".scale"
+        )[0]
+
