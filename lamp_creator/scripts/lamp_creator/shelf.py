@@ -7,11 +7,16 @@ def create_shelf():
     top_shelf = mel.eval("$tmp = $gShelfTopLevel")
 
     if cmds.shelfLayout(shelf_name, exists=True):
-        buttons = cmds.shelfLayout(shelf_name, query=True, childArray=True) or []
+        buttons = cmds.shelfLayout(shelf_name,
+                                   query=True,
+                                   childArray=True
+                                   ) or []
         for button in buttons:
             cmds.deleteUI(button)
     else:
-        cmds.shelfLayout(shelf_name, parent=top_shelf)
+        cmds.shelfLayout(shelf_name,
+                         parent=top_shelf
+                        )
 
     cmds.shelfButton(
         parent=shelf_name,
@@ -22,3 +27,5 @@ def create_shelf():
         command="import lamp_creator.main; lamp_creator.main.show()",
         sourceType="python",
     )
+
+create_shelf()
