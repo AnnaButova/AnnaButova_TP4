@@ -4,7 +4,7 @@ from maya import cmds
 class LampCreator:
     def __init__(self, ui, top_meshes, middle_meshes, bottom_meshes):
 
-        ui = self.ui
+        self.ui = ui
 
         self.top_meshes = top_meshes
         self.middle_meshes = middle_meshes

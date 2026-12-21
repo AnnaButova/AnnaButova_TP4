@@ -1,8 +1,7 @@
 
 import os
 import ui
-import lamp_code 
-from lamp_code import LampCreatorController
+from lamp_code import LampCreator
 
 
 # find FBX files on Desktop
@@ -57,7 +56,7 @@ lamp_creator_window = ui.LampCreatorUI(
 )
 
 # create controller
-lamp_creator_controller = LampCreatorController(
+lamp_creator_controller = LampCreator(
     lamp_creator_window,
     top_meshes,
     middle_meshes,
