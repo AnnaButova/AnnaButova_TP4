@@ -1,4 +1,4 @@
-import ui
+import lamp_creator.scripts.lamp_creator.ui as ui
 import os
 import importlib
 
@@ -41,11 +41,7 @@ def find_lamp_meshes():
 # find FBX files
 top_meshes, middle_meshes, bottom_meshes = find_lamp_meshes()
 
-#TEST PRINT
-print("Top Meshes:", top_meshes)
-print("Middle Meshes:", middle_meshes)
-print("Bottom Meshes:", bottom_meshes)
-
 # create and show the UI window
 lamp_creator_window = ui.LampCreator(top_meshes, middle_meshes, bottom_meshes)
 lamp_creator_window.show()
+
