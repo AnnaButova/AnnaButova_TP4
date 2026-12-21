@@ -8,7 +8,7 @@ Petit outil Maya développé pour le TP4 du cours NAND403. Avec cet outil, vous 
 
 > Note : Si le dossier `modules` n'existe pas, créez-le.
 
-2. Copiez le dossier **`meshes`**, contenant les fichiers FBX fournis, directement sur le Bureau (*Desktop*) de ton ordinateur.
+2. Copiez le dossier **`meshes`**, contenant les fichiers FBX fournis, directement sur le Bureau (*Desktop*) de votre ordinateur.
 
 > Note : Vous pouvez ajouter vos propres fichiers FBX dans ce dossier si vous le souhaitez. Assurez-vous toutefois qu'ils respectent la même nomenclature que les fichiers déjà fournis afin que l'outil puisse les reconnaître correctement (top/middle/bottom_lamp_#).
 
@@ -19,7 +19,7 @@ Petit outil Maya développé pour le TP4 du cours NAND403. Avec cet outil, vous 
 
 1. Cliquez sur le bouton **LampGenerator** pour ouvrir la fenêtre de l'outil.
 2. Sélectionnez les meshes FBX souhaités pour les trois parties de la lampe : top, middle et bottom.
-3. Ajustez l'échelle de chaque partie selon tes besoins.
+3. Ajustez l'échelle de chaque partie selon vos besoins.
 4. Activez **Randomize** pour sélectionner aléatoirement les meshes disponibles.
 5. Cliquez sur **Generate** pour importer et assembler la lampe dans la scène.
 6. Utilisez le slider d'échelle pour ajuster la taille de la base de la lampe après sa génération.
