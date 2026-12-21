@@ -1,6 +1,6 @@
 import random
 from maya import cmds
-print("LAMP_CODE MODULE LOADED - NEW VERSION2")
+
 class LampCreator:
     def __init__(self, ui, top_meshes, middle_meshes, bottom_meshes):
 
@@ -14,16 +14,13 @@ class LampCreator:
         self.original_base_scale = None
 
         # connect UI signals to functionality
-        self.ui.generate_button.clicked.connect(self.test)
+        self.ui.generate_button.clicked.connect(self.create_lamp)
         self.ui.base_scale_slider.sliderReleased.connect(self.update_base_scale) # live update for lamp scale
 
-    def test(self):
-        print("GENERATE BUTTON CLICKED!")
+
 
     # import FBX and apply scale
     def import_and_scale(self, mesh_path, scale):
-
-        print("Importing:", mesh_path) ###############
 
         # nodes from fbx imports
         imported_nodes = cmds.file(
@@ -32,11 +29,9 @@ class LampCreator:
             type="FBX",
             returnNewNodes=True
         )
-        print("Imported nodes:", imported_nodes)
+        
         # check for meshes in the fbx file
         for node in imported_nodes:
-
-            print("Node:", node, "| Type:", cmds.nodeType(node)) #############
 
             if cmds.nodeType(node) == "transform":
                 shapes = cmds.listRelatives(
@@ -64,7 +59,6 @@ class LampCreator:
                     )
 
                     return node
-        print("No mesh transform found!") ################
         return None
 
     # position the meshes vertically

@@ -1,4 +1,3 @@
-
 import os
 from . import ui
 from .lamp_code import LampCreator
@@ -45,7 +44,7 @@ def find_lamp_meshes():
     return top_meshes, middle_meshes, bottom_meshes
 
 def show():
-    print("MAIN SHOW CALLED 2!")
+
     # find meshes
     top_meshes, middle_meshes, bottom_meshes = find_lamp_meshes()
 
@@ -56,8 +55,8 @@ def show():
         bottom_meshes
     )
 
-    # create controller
-    lamp_creator_controller = LampCreator(
+    # create controller and keep a reference to it
+    lamp_creator_window.controller = LampCreator(
         lamp_creator_window,
         top_meshes,
         middle_meshes,
