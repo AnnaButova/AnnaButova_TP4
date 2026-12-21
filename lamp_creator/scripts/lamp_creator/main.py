@@ -45,6 +45,7 @@ def find_lamp_meshes():
     return top_meshes, middle_meshes, bottom_meshes
 
 def show():
+    print("MAIN SHOW CALLED 2!")
     # find meshes
     top_meshes, middle_meshes, bottom_meshes = find_lamp_meshes()
 
